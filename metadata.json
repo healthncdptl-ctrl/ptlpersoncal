@@ -1,0 +1,6 @@
+{
+  "name": "ทดสอบการเก็บแคลอรี",
+  "description": "ระบบบันทึกและคำนวณแคลอรีจากการออกกำลังกาย เชื่อมต่อฐานข้อมูล Supabase",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
