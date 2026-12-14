@@ -29,6 +29,36 @@ export interface NoteExerciseRecord {
   fname: string;
 }
 
+export interface BmiRecord {
+  hn: string;
+  title: string | null;
+  fname: string | null;
+  lname: string | null;
+  position: string | null;
+  dept: string | null;
+  team: string | null;
+  sex: string | null;
+  age: number | null;
+  f01: string | null;
+  f02: string | null;
+  f03: string | null;
+  f04: string | null;
+  f05: string | null;
+  ex01: string | null;
+  ex02: string | null;
+  totalbev: number | null;
+  perbev: number | null;
+  sf01: string | null;
+  sf02: string | null;
+  sf03: string | null;
+  sf04: string | null;
+  sf05: string | null;
+  sex01: string | null;
+  sex02: string | null;
+  totalfi: number | null;
+  perfi: number | null;
+}
+
 export function isPermissionError(error: { code?: string; message?: string } | null): boolean {
   if (!error) return false;
   return (
@@ -46,6 +76,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.tblpat TO anon, authenticat
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public."tblMeet" TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public."tblCal" TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.tblnoteex TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.tblbmi TO anon, authenticated;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
 
 -- 3. เปิดใช้งาน Row Level Security (RLS)
@@ -53,6 +84,7 @@ ALTER TABLE public.tblpat ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."tblMeet" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."tblCal" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tblnoteex ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tblbmi ENABLE ROW LEVEL SECURITY;
 
 -- 4. ตั้งค่า RLS Policies
 DROP POLICY IF EXISTS "Allow full access on tblpat" ON public.tblpat;
@@ -65,4 +97,7 @@ DROP POLICY IF EXISTS "Allow full access on tblCal" ON public."tblCal";
 CREATE POLICY "Allow full access on tblCal" ON public."tblCal" FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Allow full access on tblnoteex" ON public.tblnoteex;
-CREATE POLICY "Allow full access on tblnoteex" ON public.tblnoteex FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);`;
+CREATE POLICY "Allow full access on tblnoteex" ON public.tblnoteex FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow full access on tblbmi" ON public.tblbmi;
+CREATE POLICY "Allow full access on tblbmi" ON public.tblbmi FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);`;

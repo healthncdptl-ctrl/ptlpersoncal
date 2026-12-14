@@ -2,8 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   Flame,
-  Leaf,
-  LogOut,
   Pencil,
   Plus,
   Search,
@@ -29,13 +27,11 @@ import { DatePickerDDMMYYYY } from './DatePickerDDMMYYYY';
 
 interface CalorieDashboardProps {
   patient: PatientRecord;
-  onLogout: () => void;
   onOpenSqlModal: () => void;
 }
 
 export const CalorieDashboard: React.FC<CalorieDashboardProps> = ({
   patient,
-  onLogout,
   onOpenSqlModal,
 }) => {
   const [exercises, setExercises] = useState<CalorieExercise[]>([]);
@@ -397,49 +393,8 @@ export const CalorieDashboard: React.FC<CalorieDashboardProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F3FAF6] flex flex-col">
-      <header className="w-full bg-white border-b border-[#D5EBDF]">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
-          <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-            <span className="w-9 h-9 rounded-xl bg-[#DFF3E7] text-[#1E6B4B] flex items-center justify-center shrink-0">
-              <Leaf className="w-5 h-5" />
-            </span>
-          </div>
-
-          <div className="hidden md:flex items-center gap-3 text-sm text-[#3E5E4E] truncate">
-            <span>
-              HN: <strong className="font-semibold text-[#133827] tabular-nums">{patient.hn}</strong>
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="truncate">
-              ชื่อ-นามสกุล:{' '}
-              <strong className="font-semibold text-[#133827]">{patient.fname}</strong>
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={onLogout}
-            className="px-4 py-2 text-sm font-medium text-[#1E6B4B] bg-[#EAF6EF] hover:bg-[#D8EFE2] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>เปลี่ยนรหัส HN</span>
-          </button>
-        </div>
-      </header>
-
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        <div className="md:hidden bg-white border border-[#CBE4D6] rounded-2xl px-4 py-3 text-sm text-[#3E5E4E] flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>
-            HN: <strong className="text-[#133827] tabular-nums">{patient.hn}</strong>
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            ชื่อ-นามสกุล: <strong className="text-[#133827]">{patient.fname}</strong>
-          </span>
-        </div>
-
-        <section
+    <div className="space-y-6">
+      <section
           aria-label="สรุปผลแคลอรี"
           className="grid grid-cols-1 md:grid-cols-2 gap-5"
         >
@@ -824,7 +779,6 @@ export const CalorieDashboard: React.FC<CalorieDashboardProps> = ({
             </div>
           </section>
         </div>
-      </main>
     </div>
   );
 };
