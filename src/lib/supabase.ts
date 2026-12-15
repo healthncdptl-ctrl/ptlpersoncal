@@ -39,6 +39,9 @@ export interface BmiRecord {
   team: string | null;
   sex: string | null;
   age: number | null;
+  hight: number | null;
+  beforeweight: number | null;
+  beforebmi: number | null;
   f01: string | null;
   f02: string | null;
   f03: string | null;

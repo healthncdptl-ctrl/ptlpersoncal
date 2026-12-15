@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Save,
+  Scale,
   UserCheck,
 } from 'lucide-react';
 import Swal from 'sweetalert2';
@@ -134,7 +135,7 @@ const POST_QUESTIONS: BehaviorQuestion[] = [
 ];
 
 const BMI_SELECT_COLUMNS =
-  'hn,title,fname,lname,position,dept,team,sex,age,f01,f02,f03,f04,f05,ex01,ex02,totalbev,perbev,sf01,sf02,sf03,sf04,sf05,sex01,sex02,totalfi,perfi';
+  'hn,title,fname,lname,position,dept,team,sex,age,hight,beforeweight,beforebmi,f01,f02,f03,f04,f05,ex01,ex02,totalbev,perbev,sf01,sf02,sf03,sf04,sf05,sex01,sex02,totalfi,perfi';
 
 function getOptionScore(
   value: string | null | undefined,
@@ -207,6 +208,7 @@ export const WeightTrackingPage: React.FC<WeightTrackingPageProps> = ({
 
   const [activeRecord, setActiveRecord] = useState<BmiRecord | null>(null);
   const [answers, setAnswers] = useState<FormAnswers>(EMPTY_ANSWERS);
+  const [beforeWeightInput, setBeforeWeightInput] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -229,6 +231,11 @@ export const WeightTrackingPage: React.FC<WeightTrackingPageProps> = ({
 
   const applyRecordToForm = useCallback((rec: BmiRecord) => {
     setActiveRecord(rec);
+    setBeforeWeightInput(
+      rec.beforeweight !== null && rec.beforeweight !== undefined
+        ? String(rec.beforeweight)
+        : ''
+    );
     setIsDirty(false);
     setMissingKeys(new Set());
     setAnswers({
@@ -268,6 +275,7 @@ export const WeightTrackingPage: React.FC<WeightTrackingPageProps> = ({
 
         if (!data) {
           setActiveRecord(null);
+          setBeforeWeightInput('');
           setAnswers(EMPTY_ANSWERS);
           return;
         }
@@ -326,6 +334,20 @@ export const WeightTrackingPage: React.FC<WeightTrackingPageProps> = ({
     return { sum, percent, answeredCount };
   }, [answers]);
 
+  const parsedBeforeWeight = Number(beforeWeightInput);
+  const computedBeforeBmi = useMemo(() => {
+    const h = Number(activeRecord?.hight);
+    if (
+      !Number.isFinite(parsedBeforeWeight) ||
+      parsedBeforeWeight <= 0 ||
+      !Number.isFinite(h) ||
+      h <= 0
+    ) {
+      return null;
+    }
+    return Number(((parsedBeforeWeight * 100 * 100) / h / h).toFixed(2));
+  }, [parsedBeforeWeight, activeRecord?.hight]);
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -334,6 +356,34 @@ export const WeightTrackingPage: React.FC<WeightTrackingPageProps> = ({
         icon: 'warning',
         title: 'ไม่พบข้อมูลบุคลากรในตาราง tblbmi',
         text: `ไม่พบข้อมูลรหัส HN "${patient.hn}" ในตาราง tblbmi`,
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#BE185D',
+      });
+      return;
+    }
+
+    const isMissingWeight =
+      !beforeWeightInput.trim() ||
+      !Number.isFinite(parsedBeforeWeight) ||
+      parsedBeforeWeight <= 0;
+
+    if (isMissingWeight) {
+      setMissingKeys((prev) => new Set([...prev, 'beforeweight']));
+      await Swal.fire({
+        icon: 'warning',
+        title: 'กรุณากรอกน้ำหนัก ธค.',
+        text: 'โปรดระบุน้ำหนัก ธค. (มากกว่า 0 กิโลกรัม) ให้ครบถ้วนก่อนบันทึก',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#BE185D',
+      });
+      return;
+    }
+
+    if (computedBeforeBmi === null) {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'ไม่พบข้อมูลส่วนสูง (hight)',
+        text: 'ไม่สามารถคำนวณค่า bmi ธค. ได้เนื่องจากไม่พบข้อมูลส่วนสูงในระบบ',
         confirmButtonText: 'ตกลง',
         confirmButtonColor: '#BE185D',
       });
@@ -369,6 +419,8 @@ export const WeightTrackingPage: React.FC<WeightTrackingPageProps> = ({
 
     try {
       const payload: Partial<BmiRecord> = {
+        beforeweight: parsedBeforeWeight,
+        beforebmi: computedBeforeBmi,
         f01: answers.f01,
         f02: answers.f02,
         f03: answers.f03,
@@ -593,7 +645,7 @@ export const WeightTrackingPage: React.FC<WeightTrackingPageProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="space-y-1.5">
                 <label className="block text-xs font-medium text-[#6E4357]">
                   HN
@@ -603,18 +655,6 @@ export const WeightTrackingPage: React.FC<WeightTrackingPageProps> = ({
                   readOnly
                   value={activeRecord.hn}
                   className="w-full min-h-[42px] px-3.5 py-2 bg-[#FDF3F7] border border-[#F2D3E0] rounded-xl text-sm font-medium text-[#3D1528] tabular-nums cursor-not-allowed focus-visible:outline-none"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#6E4357]">
-                  คำนำหน้าชื่อ
-                </label>
-                <input
-                  type="text"
-                  readOnly
-                  value={activeRecord.title ?? ''}
-                  className="w-full min-h-[42px] px-3.5 py-2 bg-[#FDF3F7] border border-[#F2D3E0] rounded-xl text-sm font-medium text-[#3D1528] cursor-not-allowed focus-visible:outline-none"
                 />
               </div>
 
@@ -644,18 +684,6 @@ export const WeightTrackingPage: React.FC<WeightTrackingPageProps> = ({
 
               <div className="space-y-1.5">
                 <label className="block text-xs font-medium text-[#6E4357]">
-                  ตำแหน่ง
-                </label>
-                <input
-                  type="text"
-                  readOnly
-                  value={activeRecord.position ?? ''}
-                  className="w-full min-h-[42px] px-3.5 py-2 bg-[#FDF3F7] border border-[#F2D3E0] rounded-xl text-sm font-medium text-[#3D1528] cursor-not-allowed focus-visible:outline-none"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#6E4357]">
                   หน่วยงาน
                 </label>
                 <input
@@ -665,40 +693,88 @@ export const WeightTrackingPage: React.FC<WeightTrackingPageProps> = ({
                   className="w-full min-h-[42px] px-3.5 py-2 bg-[#FDF3F7] border border-[#F2D3E0] rounded-xl text-sm font-medium text-[#3D1528] cursor-not-allowed focus-visible:outline-none"
                 />
               </div>
+            </div>
+          </section>
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#6E4357]">
-                  ทีม
-                </label>
-                <input
-                  type="text"
-                  readOnly
-                  value={activeRecord.team ?? ''}
-                  className="w-full min-h-[42px] px-3.5 py-2 bg-[#FDF3F7] border border-[#F2D3E0] rounded-xl text-sm font-medium text-[#3D1528] cursor-not-allowed focus-visible:outline-none"
-                />
+          <section className="bg-white border border-[#F2CADB] rounded-2xl p-6 space-y-5">
+            <div className="flex items-center gap-2.5 pb-3 border-b border-[#F7E0EA]">
+              <Scale className="w-5 h-5 text-[#BE185D] shrink-0" />
+              <div>
+                <h2 className="text-base font-bold text-[#3D1528]">
+                  ข้อมูลน้ำหนักและ BMI
+                </h2>
+                <p className="text-xs text-[#7D4B63]">
+                  กรอกน้ำหนัก ธค. เพื่อคำนวณค่า bmi ธค. อัตโนมัติจากส่วนสูง
+                </p>
               </div>
+            </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1.5">
                 <label className="block text-xs font-medium text-[#6E4357]">
-                  เพศ
+                  ส่วนสูง (ซม.)
                 </label>
                 <input
                   type="text"
                   readOnly
-                  value={activeRecord.sex ?? ''}
-                  className="w-full min-h-[42px] px-3.5 py-2 bg-[#FDF3F7] border border-[#F2D3E0] rounded-xl text-sm font-medium text-[#3D1528] cursor-not-allowed focus-visible:outline-none"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#6E4357]">
-                  อายุ
-                </label>
-                <input
-                  type="text"
-                  readOnly
-                  value={activeRecord.age !== null ? String(activeRecord.age) : ''}
+                  value={
+                    activeRecord.hight !== null && activeRecord.hight !== undefined
+                      ? String(activeRecord.hight)
+                      : ''
+                  }
                   className="w-full min-h-[42px] px-3.5 py-2 bg-[#FDF3F7] border border-[#F2D3E0] rounded-xl text-sm font-medium text-[#3D1528] tabular-nums cursor-not-allowed focus-visible:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="beforeweight-input"
+                  className="block text-xs font-medium text-[#6E4357]"
+                >
+                  น้ำหนัก ธค.
+                </label>
+                <input
+                  id="beforeweight-input"
+                  type="number"
+                  min="0.1"
+                  step="any"
+                  value={beforeWeightInput}
+                  onChange={(e) => {
+                    setBeforeWeightInput(e.target.value);
+                    setMissingKeys((prev) => {
+                      if (!prev.has('beforeweight')) return prev;
+                      const next = new Set(prev);
+                      next.delete('beforeweight');
+                      return next;
+                    });
+                  }}
+                  placeholder="กรอกน้ำหนัก (กก.)"
+                  className={`w-full min-h-[42px] px-3.5 py-2 bg-white border rounded-xl text-sm font-medium text-[#3D1528] tabular-nums placeholder:text-[#A97B91] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D]/25 focus-visible:border-[#BE185D] ${
+                    missingKeys.has('beforeweight')
+                      ? 'border-[#DC2626] bg-[#FFF0F3]'
+                      : 'border-[#ECC6D6]'
+                  }`}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="beforebmi-input"
+                  className="block text-xs font-medium text-[#6E4357]"
+                >
+                  bmi ธค.
+                </label>
+                <input
+                  id="beforebmi-input"
+                  type="text"
+                  readOnly
+                  value={
+                    computedBeforeBmi !== null
+                      ? computedBeforeBmi.toFixed(2)
+                      : ''
+                  }
+                  placeholder="คำนวณอัตโนมัติ"
+                  className="w-full min-h-[42px] px-3.5 py-2 bg-[#FDF3F7] border border-[#F2D3E0] rounded-xl text-sm font-bold text-[#BE185D] tabular-nums cursor-default focus-visible:outline-none"
                 />
               </div>
             </div>
