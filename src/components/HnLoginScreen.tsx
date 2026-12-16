@@ -25,7 +25,8 @@ export const HnLoginScreen: React.FC<HnLoginScreenProps> = ({
   const [hnInput, setHnInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const loginViaTblPat = async (targetMenu: 'calorie' | 'weight') => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     const trimmedHn = hnInput.trim();
 
     if (!trimmedHn) {
@@ -34,7 +35,7 @@ export const HnLoginScreen: React.FC<HnLoginScreenProps> = ({
         title: 'กรุณาป้อนรหัส HN',
         text: 'โปรดระบุรหัส HN ในช่องกรอกข้อมูลก่อนเข้าสู่ระบบ',
         confirmButtonText: 'ตกลง',
-        confirmButtonColor: targetMenu === 'weight' ? '#BE185D' : '#1E6B4B',
+        confirmButtonColor: '#1E6B4B',
       });
       return;
     }
@@ -99,23 +100,15 @@ export const HnLoginScreen: React.FC<HnLoginScreenProps> = ({
         fname: String(data.fname ?? ''),
       };
 
-      const isBehavior = targetMenu === 'weight';
-
       await Swal.fire({
         icon: 'success',
         title: 'พบข้อมูลในระบบ',
-        html: `<div class="text-base mt-1"><strong>ชื่อ-นามสกุล:</strong> ${patient.fname}<br/><span class="text-sm text-[#4C6D5C]">${
-          isBehavior
-            ? 'มีชื่ออยู่ในระบบ สามารถเข้าบันทึกพฤติกรรมได้'
-            : 'มีชื่ออยู่ในระบบ สามารถเข้าบันทึกผลออกกำลังกายได้'
-        }</span></div>`,
-        confirmButtonText: isBehavior
-          ? 'เข้าสู่หน้าพฤติกรรม'
-          : 'เข้าสู่หน้าส่งผลออกกำลังกาย',
-        confirmButtonColor: isBehavior ? '#BE185D' : '#1E6B4B',
+        html: `<div class="text-base mt-1"><strong>ชื่อ-นามสกุล:</strong> ${patient.fname}<br/><span class="text-sm text-[#4C6D5C]">มีชื่ออยู่ในระบบ สามารถเข้าบันทึกผลออกกำลังกายได้</span></div>`,
+        confirmButtonText: 'เข้าสู่หน้าส่งผลออกกำลังกาย',
+        confirmButtonColor: '#1E6B4B',
       });
 
-      onLoginSuccess(patient, targetMenu);
+      onLoginSuccess(patient, 'calorie');
     } catch (err) {
       await Swal.fire({
         icon: 'error',
@@ -129,9 +122,101 @@ export const HnLoginScreen: React.FC<HnLoginScreenProps> = ({
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await loginViaTblPat('calorie');
+  const handleBehaviorLogin = async () => {
+    const trimmedHn = hnInput.trim();
+
+    if (!trimmedHn) {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'กรุณาป้อนรหัส HN',
+        text: 'โปรดระบุรหัส HN ในช่องกรอกข้อมูลก่อนบันทึกพฤติกรรม',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#BE185D',
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    Swal.fire({
+      title: 'กำลังตรวจสอบข้อมูลในตาราง tblbmi...',
+      text: `กำลังค้นหารหัส HN: ${trimmedHn}`,
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+
+    try {
+      const { data, error } = await supabase
+        .from('tblbmi')
+        .select('hn, fname, lname')
+        .eq('hn', trimmedHn)
+        .maybeSingle();
+
+      if (error) {
+        if (isPermissionError(error)) {
+          const result = await Swal.fire({
+            icon: 'error',
+            title: 'ยังไม่ได้เปิดสิทธิ์เข้าถึงตาราง Supabase',
+            text: 'กรุณารันคำสั่ง SQL เปิดสิทธิ์และ RLS Policy สำหรับตาราง tblbmi ใน Supabase SQL Editor',
+            showCancelButton: true,
+            confirmButtonText: 'ดูคำสั่ง SQL ตั้งค่าสิทธิ์',
+            cancelButtonText: 'ปิด',
+            confirmButtonColor: '#BE185D',
+          });
+          if (result.isConfirmed) {
+            onOpenSqlModal();
+          }
+          return;
+        }
+
+        await Swal.fire({
+          icon: 'error',
+          title: 'เกิดข้อผิดพลาดในการเชื่อมต่อ',
+          text: error.message,
+          confirmButtonText: 'ตกลง',
+          confirmButtonColor: '#BE185D',
+        });
+        return;
+      }
+
+      if (!data) {
+        await Swal.fire({
+          icon: 'error',
+          title: 'ไม่พบข้อมูลในระบบ',
+          text: `ไม่พบรหัส HN "${trimmedHn}" ในตาราง tblbmi กรุณาตรวจสอบอีกครั้ง`,
+          confirmButtonText: 'ตกลง',
+          confirmButtonColor: '#BE185D',
+        });
+        return;
+      }
+
+      const fullName = [data.fname, data.lname].filter(Boolean).join(' ');
+      const patient: PatientRecord = {
+        hn: String(data.hn),
+        fname: fullName,
+      };
+
+      await Swal.fire({
+        icon: 'success',
+        title: 'พบข้อมูลในระบบ',
+        html: `<div class="text-base mt-1"><strong>ชื่อ-นามสกุล:</strong> ${fullName}<br/><span class="text-sm text-[#7D4B63]">มีชื่ออยู่ในระบบ สามารถเข้าบันทึกพฤติกรรมได้</span></div>`,
+        confirmButtonText: 'เข้าสู่หน้าพฤติกรรม',
+        confirmButtonColor: '#BE185D',
+      });
+
+      onLoginSuccess(patient, 'weight');
+    } catch (err) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'เข้าสู่ระบบไม่สำเร็จ',
+        text: err instanceof Error ? err.message : 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#BE185D',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleWeightSubmitLogin = async () => {
@@ -336,7 +421,7 @@ export const HnLoginScreen: React.FC<HnLoginScreenProps> = ({
                 <button
                   type="button"
                   disabled={isSubmitting}
-                  onClick={() => void loginViaTblPat('weight')}
+                  onClick={() => void handleBehaviorLogin()}
                   className="w-full min-h-[46px] px-5 py-2.5 bg-[#BE185D] text-white font-semibold text-base rounded-xl hover:bg-[#9D174D] disabled:opacity-60 transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <ClipboardCheck className="w-4 h-4" />
