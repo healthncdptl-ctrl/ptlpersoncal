@@ -4,17 +4,21 @@
  */
 
 import { useState } from 'react';
-import { HeartPulse, Leaf, LogOut } from 'lucide-react';
+import { HeartPulse, Leaf, LogOut, Scale } from 'lucide-react';
 import { CalorieDashboard } from './components/CalorieDashboard';
 import { HnLoginScreen } from './components/HnLoginScreen';
 import { SupabaseSqlModal } from './components/SupabaseSqlModal';
+import { WeightSubmitPage } from './components/WeightSubmitPage';
 import { WeightTrackingPage } from './components/WeightTrackingPage';
-import { PatientRecord } from './lib/supabase';
+import { PatientRecord, WeightPatientInfo } from './lib/supabase';
 
 type ActiveMenu = 'calorie' | 'weight';
 
 export default function App() {
   const [patient, setPatient] = useState<PatientRecord | null>(null);
+  const [weightPatient, setWeightPatient] = useState<WeightPatientInfo | null>(
+    null
+  );
   const [activeMenu, setActiveMenu] = useState<ActiveMenu>('calorie');
   const [isSqlModalOpen, setIsSqlModalOpen] = useState(false);
 
@@ -22,7 +26,70 @@ export default function App() {
 
   return (
     <>
-      {patient ? (
+      {weightPatient ? (
+        <div className="min-h-screen flex flex-col bg-[#FFF6F9]">
+          <header className="w-full bg-white border-b border-[#F4D2E0]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-8">
+              <div className="flex items-center gap-3 shrink-0">
+                <span className="w-9 h-9 rounded-xl bg-[#FCE8F1] text-[#BE185D] flex items-center justify-center shrink-0">
+                  <Scale className="w-5 h-5" />
+                </span>
+                <span className="text-base font-bold text-[#3D1528] whitespace-nowrap">
+                  ส่งผลน้ำหนัก
+                </span>
+              </div>
+
+              <div className="hidden md:flex items-center gap-3 text-sm text-[#6E4357] truncate">
+                <span>
+                  HN:{' '}
+                  <strong className="font-semibold text-[#3D1528] tabular-nums">
+                    {weightPatient.hn}
+                  </strong>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="truncate">
+                  ชื่อ-นามสกุล:{' '}
+                  <strong className="font-semibold text-[#3D1528]">
+                    {weightPatient.fname} {weightPatient.lname}
+                  </strong>
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setWeightPatient(null)}
+                className="px-4 py-2 text-sm font-medium text-[#BE185D] bg-[#FCE8F1] hover:bg-[#F9D5E5] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>เปลี่ยนรหัส HN</span>
+              </button>
+            </div>
+          </header>
+
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+            <div className="md:hidden bg-white border border-[#F2CADB] rounded-2xl px-4 py-3 text-sm text-[#6E4357] flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                HN:{' '}
+                <strong className="text-[#3D1528] tabular-nums">
+                  {weightPatient.hn}
+                </strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                ชื่อ-นามสกุล:{' '}
+                <strong className="text-[#3D1528]">
+                  {weightPatient.fname} {weightPatient.lname}
+                </strong>
+              </span>
+            </div>
+
+            <WeightSubmitPage
+              patient={weightPatient}
+              onOpenSqlModal={() => setIsSqlModalOpen(true)}
+            />
+          </main>
+        </div>
+      ) : patient ? (
         <div
           className={`min-h-screen flex flex-col transition-colors ${
             isPinkTheme ? 'bg-[#FFF6F9]' : 'bg-[#F3FAF6]'
@@ -195,7 +262,13 @@ export default function App() {
         </div>
       ) : (
         <HnLoginScreen
-          onLoginSuccess={(loggedInPatient) => setPatient(loggedInPatient)}
+          onLoginSuccess={(loggedInPatient, targetMenu) => {
+            setPatient(loggedInPatient);
+            setActiveMenu(targetMenu);
+          }}
+          onWeightLoginSuccess={(loggedInWeightPatient) =>
+            setWeightPatient(loggedInWeightPatient)
+          }
           onOpenSqlModal={() => setIsSqlModalOpen(true)}
         />
       )}

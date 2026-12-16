@@ -62,6 +62,23 @@ export interface BmiRecord {
   perfi: number | null;
 }
 
+export interface WeightPatientInfo {
+  hn: string;
+  fname: string;
+  lname: string;
+  hight: number | null;
+}
+
+export interface WeightRecord {
+  idweight: string;
+  hn: string;
+  fname: string;
+  lname: string;
+  weight: number;
+  bmi: number;
+  notedate: string; // Stored in PostgreSQL date column as YYYY-MM-DD
+}
+
 export function isPermissionError(error: { code?: string; message?: string } | null): boolean {
   if (!error) return false;
   return (
@@ -80,6 +97,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public."tblMeet" TO anon, authenti
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public."tblCal" TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.tblnoteex TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.tblbmi TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.tblweight TO anon, authenticated;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
 
 -- 3. เปิดใช้งาน Row Level Security (RLS)
@@ -88,6 +106,7 @@ ALTER TABLE public."tblMeet" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."tblCal" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tblnoteex ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tblbmi ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tblweight ENABLE ROW LEVEL SECURITY;
 
 -- 4. ตั้งค่า RLS Policies
 DROP POLICY IF EXISTS "Allow full access on tblpat" ON public.tblpat;
@@ -103,4 +122,7 @@ DROP POLICY IF EXISTS "Allow full access on tblnoteex" ON public.tblnoteex;
 CREATE POLICY "Allow full access on tblnoteex" ON public.tblnoteex FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Allow full access on tblbmi" ON public.tblbmi;
-CREATE POLICY "Allow full access on tblbmi" ON public.tblbmi FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);`;
+CREATE POLICY "Allow full access on tblbmi" ON public.tblbmi FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow full access on tblweight" ON public.tblweight;
+CREATE POLICY "Allow full access on tblweight" ON public.tblweight FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);`;
