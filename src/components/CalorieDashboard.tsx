@@ -164,6 +164,21 @@ export const CalorieDashboard: React.FC<CalorieDashboardProps> = ({
       .reduce((acc, r) => acc + (Number(r.cal) || 0), 0);
   }, [records, patient.hn]);
 
+  const existingSelectedDateCal = useMemo(() => {
+    return records
+      .filter(
+        (r) =>
+          r.hn === patient.hn &&
+          r.registdate === registDate &&
+          r.idexp !== editingIdexp
+      )
+      .reduce((acc, r) => acc + (Number(r.cal) || 0), 0);
+  }, [records, patient.hn, registDate, editingIdexp]);
+
+  const projectedSelectedDateTotal = useMemo(() => {
+    return Number((existingSelectedDateCal + computedCal).toFixed(2));
+  }, [existingSelectedDateCal, computedCal]);
+
   // Filtered records for table
   const filteredRecords = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -220,6 +235,28 @@ export const CalorieDashboard: React.FC<CalorieDashboardProps> = ({
         icon: 'warning',
         title: 'กรุณาระบุระยะเวลาออกกำลังกาย',
         text: 'ระยะเวลาออกกำลังกาย (นาที) ต้องมากกว่า 0',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#1E6B4B',
+      });
+      return;
+    }
+
+    if (computedCal > 2000) {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'แคลลอรีเกินกำหนด',
+        text: 'ตรวจสอบใหม่',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#1E6B4B',
+      });
+      return;
+    }
+
+    if (projectedSelectedDateTotal > 2000) {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'แคลลอรีรวมต่อวันเกิน 2,000',
+        html: `<div class="text-sm mt-1">วันที่ <strong>${formatISOToDisplay(registDate)}</strong> บันทึกไปแล้ว <strong>${formatNumber(existingSelectedDateCal)}</strong> แคลลอรี<br/>หากเพิ่มรายการนี้อีก <strong>${formatNumber(computedCal)}</strong> จะรวมเป็น <strong>${formatNumber(projectedSelectedDateTotal)}</strong> แคลลอรี (จำกัดไม่เกิน 2,000 แคลลอรีต่อวัน)</div>`,
         confirmButtonText: 'ตกลง',
         confirmButtonColor: '#1E6B4B',
       });
@@ -585,7 +622,13 @@ export const CalorieDashboard: React.FC<CalorieDashboardProps> = ({
                 >
                   แคลลอรี
                 </label>
-                <div className="flex items-center justify-between min-h-[50px] px-4 py-2.5 bg-[#E7F6ED] border border-[#C2E3D0] rounded-xl">
+                <div
+                  className={`flex items-center justify-between min-h-[50px] px-4 py-2.5 border rounded-xl ${
+                    computedCal > 2000 || projectedSelectedDateTotal > 2000
+                      ? 'bg-[#FEF2F2] border-[#FECACA]'
+                      : 'bg-[#E7F6ED] border-[#C2E3D0]'
+                  }`}
+                >
                   <span className="text-xs text-[#426352] tabular-nums">
                     {selectedExercise && parsedTimeexp > 0
                       ? `${formatNumber(typecalValue)} × ${formatNumber(parsedTimeexp)} นาที`
@@ -597,9 +640,26 @@ export const CalorieDashboard: React.FC<CalorieDashboardProps> = ({
                     readOnly
                     value={`${formatNumber(computedCal)}`}
                     aria-label="แคลลอรี"
-                    className="w-28 text-right bg-transparent text-lg font-bold text-[#1E6B4B] tabular-nums focus-visible:outline-none cursor-default"
+                    className={`w-28 text-right bg-transparent text-lg font-bold tabular-nums focus-visible:outline-none cursor-default ${
+                      computedCal > 2000 || projectedSelectedDateTotal > 2000
+                        ? 'text-[#B91C1C]'
+                        : 'text-[#1E6B4B]'
+                    }`}
                   />
                 </div>
+                <p
+                  className={`text-xs tabular-nums ${
+                    computedCal > 2000 || projectedSelectedDateTotal > 2000
+                      ? 'text-[#B91C1C] font-medium'
+                      : 'text-[#547564]'
+                  }`}
+                >
+                  {computedCal > 2000
+                    ? 'คำเตือน: แคลลอรีต่อรายการเกิน 2,000 แคลลอรี ไม่สามารถบันทึกได้'
+                    : projectedSelectedDateTotal > 2000
+                      ? `คำเตือน: ยอดรวมวันที่ ${formatISOToDisplay(registDate)} จะเป็น ${formatNumber(projectedSelectedDateTotal)} แคลลอรี (เกิน 2,000 ต่อวัน)`
+                      : `ยอดสะสมวันที่ ${formatISOToDisplay(registDate)}: ${formatNumber(existingSelectedDateCal)} / 2,000 แคลลอรี`}
+                </p>
               </div>
 
               <button
