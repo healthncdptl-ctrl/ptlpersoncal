@@ -241,6 +241,17 @@ export const CalorieDashboard: React.FC<CalorieDashboardProps> = ({
       return;
     }
 
+    if (parsedTimeexp > 200) {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'ระยะเวลาออกกำลังกายเกินกำหนด',
+        text: 'ระยะเวลาออกกำลังกาย(นาที) บันทึกได้ครั้งละไม่เกิน 200 นาที',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#1E6B4B',
+      });
+      return;
+    }
+
     if (computedCal > 2000) {
       await Swal.fire({
         icon: 'warning',
@@ -606,12 +617,21 @@ export const CalorieDashboard: React.FC<CalorieDashboardProps> = ({
                     id="form-timeexp"
                     type="number"
                     min="0.1"
+                    max="200"
                     step="any"
                     value={timeexpInput}
                     onChange={(e) => setTimeexpInput(e.target.value)}
-                    placeholder="เช่น 30"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-[#B8DEC9] rounded-xl text-sm text-[#133827] tabular-nums placeholder:text-[#89A998] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B]/30 focus-visible:border-[#2E7D5B] transition-colors"
+                    className={`w-full min-h-[44px] px-3.5 py-2.5 border rounded-xl text-sm text-[#133827] tabular-nums placeholder:text-[#89A998] focus-visible:outline-none focus-visible:ring-2 transition-colors ${
+                      parsedTimeexp > 200
+                        ? 'bg-[#FEF2F2] border-[#FECACA] focus-visible:ring-[#DC2626]/30 focus-visible:border-[#DC2626]'
+                        : 'bg-white border-[#B8DEC9] focus-visible:ring-[#2E7D5B]/30 focus-visible:border-[#2E7D5B]'
+                    }`}
                   />
+                  {parsedTimeexp > 200 && (
+                    <p className="text-xs font-medium text-[#B91C1C]">
+                      บันทึกได้ครั้งละไม่เกิน 200 นาที
+                    </p>
+                  )}
                 </div>
               </div>
 
