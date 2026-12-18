@@ -24,6 +24,7 @@ import {
   isDateWithinAllowedRange,
 } from '../utils/dateUtils';
 import { DatePickerDDMMYYYY } from './DatePickerDDMMYYYY';
+import { ExerciseCombobox } from './ExerciseCombobox';
 
 interface CalorieDashboardProps {
   patient: PatientRecord;
@@ -566,26 +567,13 @@ export const CalorieDashboard: React.FC<CalorieDashboardProps> = ({
                 >
                   ออกกำลังกาย
                 </label>
-                <select
+                <ExerciseCombobox
                   id="form-exercise"
+                  exercises={exercises}
                   value={selectedExercise}
-                  onChange={(e) => handleExerciseChange(e.target.value)}
-                  disabled={isLoadingExercises}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-[#B8DEC9] rounded-xl text-sm text-[#133827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D5B]/30 focus-visible:border-[#2E7D5B] transition-colors"
-                >
-                  <option value="">
-                    {isLoadingExercises
-                      ? 'กำลังโหลดรายการออกกำลังกาย...'
-                      : exercises.length === 0
-                        ? 'ไม่พบรายการในตาราง tblCal'
-                        : '-- เลือกรายการออกกำลังกาย --'}
-                  </option>
-                  {exercises.map((item) => (
-                    <option key={item.exercise} value={item.exercise}>
-                      {item.exercise}
-                    </option>
-                  ))}
-                </select>
+                  onChange={handleExerciseChange}
+                  isLoading={isLoadingExercises}
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
