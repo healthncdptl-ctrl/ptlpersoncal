@@ -22,9 +22,9 @@ import {
   getCurrentTimeHHmm,
 } from '../utils/dateUtils';
 
-const TARGET_LAT = 7.605131;
-const TARGET_LNG = 100.068851;
-const MAX_DISTANCE_METERS = 40;
+const TARGET_LAT = 7.615130;
+const TARGET_LNG = 100.075296;
+const MAX_DISTANCE_METERS = 30;
 
 interface LocationCheckResult {
   lat: number;
