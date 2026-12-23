@@ -467,9 +467,6 @@ export const HnLoginScreen: React.FC<HnLoginScreenProps> = ({
                 <h2 className="text-xl font-semibold text-[#133827]">
                   เข้าสู่ระบบด้วยรหัส HN
                 </h2>
-                <p className="mt-1 text-sm text-[#4C6D5C]">
-                  ใช้รหัสประจำตัวผู้ป่วย (HN) ที่ลงทะเบียนไว้ในระบบ
-                </p>
               </div>
 
               <div className="space-y-2">

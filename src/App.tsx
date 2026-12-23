@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Dumbbell, HeartPulse, Leaf, LogOut, Scale } from 'lucide-react';
+import Swal from 'sweetalert2';
 import { CalorieDashboard } from './components/CalorieDashboard';
 import { FitnessPage } from './components/FitnessPage';
 import { HnLoginScreen } from './components/HnLoginScreen';
@@ -27,6 +28,38 @@ export default function App() {
   const [isSqlModalOpen, setIsSqlModalOpen] = useState(false);
 
   const isPinkTheme = activeMenu === 'weight';
+
+  const handleOpenSqlModal = useCallback(async () => {
+    const result = await Swal.fire({
+      title: 'กรุณาใส่รหัสผ่าน',
+      text: 'ป้อนรหัสผ่านเพื่อเข้าถึงหน้าตั้งค่าสิทธิ์ SQL',
+      input: 'password',
+      inputPlaceholder: 'กรอกรหัสผ่าน',
+      inputAttributes: {
+        autocapitalize: 'off',
+        autocorrect: 'off',
+        autocomplete: 'off',
+      },
+      showCancelButton: true,
+      confirmButtonText: 'ยืนยัน',
+      cancelButtonText: 'ยกเลิก',
+      confirmButtonColor: '#1E6B4B',
+      cancelButtonColor: '#64748B',
+      inputValidator: (value) => {
+        if (!value) {
+          return 'กรุณากรอกรหัสผ่าน';
+        }
+        if (value !== 'health') {
+          return 'รหัสผ่านไม่ถูกต้อง';
+        }
+        return null;
+      },
+    });
+
+    if (result.isConfirmed && result.value === 'health') {
+      setIsSqlModalOpen(true);
+    }
+  }, []);
 
   return (
     <>
@@ -89,7 +122,7 @@ export default function App() {
 
             <FitnessPage
               patient={fitnessPatient}
-              onOpenSqlModal={() => setIsSqlModalOpen(true)}
+              onOpenSqlModal={handleOpenSqlModal}
             />
           </main>
         </div>
@@ -152,7 +185,7 @@ export default function App() {
 
             <WeightSubmitPage
               patient={weightPatient}
-              onOpenSqlModal={() => setIsSqlModalOpen(true)}
+              onOpenSqlModal={handleOpenSqlModal}
             />
           </main>
         </div>
@@ -317,12 +350,12 @@ export default function App() {
             {activeMenu === 'calorie' ? (
               <CalorieDashboard
                 patient={patient}
-                onOpenSqlModal={() => setIsSqlModalOpen(true)}
+                onOpenSqlModal={handleOpenSqlModal}
               />
             ) : (
               <WeightTrackingPage
                 patient={patient}
-                onOpenSqlModal={() => setIsSqlModalOpen(true)}
+                onOpenSqlModal={handleOpenSqlModal}
               />
             )}
           </main>
@@ -339,7 +372,7 @@ export default function App() {
           onFitnessLoginSuccess={(loggedInFitnessPatient) =>
             setFitnessPatient(loggedInFitnessPatient)
           }
-          onOpenSqlModal={() => setIsSqlModalOpen(true)}
+          onOpenSqlModal={handleOpenSqlModal}
         />
       )}
 
