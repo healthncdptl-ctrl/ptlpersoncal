@@ -452,12 +452,17 @@ export const HnLoginScreen: React.FC<HnLoginScreenProps> = ({
               <span className="w-12 h-12 rounded-2xl bg-white/80 border border-[#CBE4D6] text-[#1E6B4B] flex items-center justify-center">
                 <Leaf className="w-6 h-6" />
               </span>
-              <h1
-                className="text-xl lg:text-2xl font-bold text-[#133827] leading-snug"
-                style={{ textWrap: 'balance' }}
-              >
-                ระบบบันทึกสุขภาพและพลังงาน
-              </h1>
+              <div className="space-y-2">
+                <h1
+                  className="text-xl lg:text-2xl font-bold text-[#133827] leading-snug"
+                  style={{ textWrap: 'balance' }}
+                >
+                  ระบบบันทึกสุขภาพและพลังงาน
+                </h1>
+                <p className="text-base lg:text-lg font-semibold text-[#1E6B4B]">
+                  โรงพยาบาลพัทลุง ปี2570
+                </p>
+              </div>
             </div>
           </div>
 
@@ -516,7 +521,7 @@ export const HnLoginScreen: React.FC<HnLoginScreenProps> = ({
                 >
                   <Activity className="w-4 h-4" />
                   <span>
-                    {isSubmitting ? 'กำลังตรวจสอบ...' : 'ส่งผลออกกำลังกาย'}
+                    {isSubmitting ? 'กำลังตรวจสอบ...' : 'ส่งผล 50000Kcal'}
                   </span>
                 </button>
 
