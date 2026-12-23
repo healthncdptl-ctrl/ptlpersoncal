@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { Activity, ClipboardCheck, KeyRound, Leaf, Scale } from 'lucide-react';
+import {
+  Activity,
+  ClipboardCheck,
+  Dumbbell,
+  KeyRound,
+  Leaf,
+  Scale,
+} from 'lucide-react';
 import Swal from 'sweetalert2';
 import {
   isPermissionError,
@@ -14,12 +21,14 @@ interface HnLoginScreenProps {
     targetMenu: 'calorie' | 'weight'
   ) => void;
   onWeightLoginSuccess: (weightPatient: WeightPatientInfo) => void;
+  onFitnessLoginSuccess: (patient: PatientRecord) => void;
   onOpenSqlModal: () => void;
 }
 
 export const HnLoginScreen: React.FC<HnLoginScreenProps> = ({
   onLoginSuccess,
   onWeightLoginSuccess,
+  onFitnessLoginSuccess,
   onOpenSqlModal,
 }) => {
   const [hnInput, setHnInput] = useState('');
@@ -320,6 +329,102 @@ export const HnLoginScreen: React.FC<HnLoginScreenProps> = ({
     }
   };
 
+  const handleFitnessLogin = async () => {
+    const trimmedHn = hnInput.trim();
+
+    if (!trimmedHn) {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'กรุณาป้อนรหัส HN',
+        text: 'โปรดระบุรหัส HN ในช่องกรอกข้อมูลก่อนเข้าใช้งานฟิตเนส',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#0F766E',
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    Swal.fire({
+      title: 'กำลังตรวจสอบข้อมูลในตาราง tblpat...',
+      text: `กำลังค้นหารหัส HN: ${trimmedHn}`,
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+
+    try {
+      const { data, error } = await supabase
+        .from('tblpat')
+        .select('hn, fname')
+        .eq('hn', trimmedHn)
+        .maybeSingle();
+
+      if (error) {
+        if (isPermissionError(error)) {
+          const result = await Swal.fire({
+            icon: 'error',
+            title: 'ยังไม่ได้เปิดสิทธิ์เข้าถึงตาราง Supabase',
+            text: 'กรุณารันคำสั่ง SQL เปิดสิทธิ์และ RLS Policy สำหรับตาราง tblpat และ tblfit ใน Supabase SQL Editor',
+            showCancelButton: true,
+            confirmButtonText: 'ดูคำสั่ง SQL ตั้งค่าสิทธิ์',
+            cancelButtonText: 'ปิด',
+            confirmButtonColor: '#0F766E',
+          });
+          if (result.isConfirmed) {
+            onOpenSqlModal();
+          }
+          return;
+        }
+
+        await Swal.fire({
+          icon: 'error',
+          title: 'เกิดข้อผิดพลาดในการเชื่อมต่อ',
+          text: error.message,
+          confirmButtonText: 'ตกลง',
+          confirmButtonColor: '#0F766E',
+        });
+        return;
+      }
+
+      if (!data) {
+        await Swal.fire({
+          icon: 'error',
+          title: 'ไม่พบข้อมูลในระบบ',
+          text: `ไม่พบรหัส HN "${trimmedHn}" ในตาราง tblpat กรุณาตรวจสอบอีกครั้ง`,
+          confirmButtonText: 'ตกลง',
+          confirmButtonColor: '#0F766E',
+        });
+        return;
+      }
+
+      const patient: PatientRecord = {
+        hn: String(data.hn),
+        fname: String(data.fname ?? ''),
+      };
+
+      await Swal.fire({
+        icon: 'success',
+        title: 'พบข้อมูลในระบบ',
+        html: `<div class="text-base mt-1"><strong>ชื่อ-นามสกุล:</strong> ${patient.fname}<br/><span class="text-sm text-[#4C6D5C]">สามารถเข้าบันทึกการใช้ฟิตเนสได้</span></div>`,
+        confirmButtonText: 'เข้าสู่หน้าการใช้ฟิตเนส',
+        confirmButtonColor: '#0F766E',
+      });
+
+      onFitnessLoginSuccess(patient);
+    } catch (err) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'เข้าสู่ระบบไม่สำเร็จ',
+        text: err instanceof Error ? err.message : 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#0F766E',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F3FAF6] flex flex-col">
       <header className="w-full border-b border-[#D5EBDF] bg-white/85 backdrop-blur-sm">
@@ -410,12 +515,22 @@ export const HnLoginScreen: React.FC<HnLoginScreenProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="sm:col-span-2 w-full min-h-[46px] px-5 py-2.5 bg-[#1E6B4B] text-white font-semibold text-base rounded-xl hover:bg-[#17553B] disabled:opacity-60 transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="w-full min-h-[46px] px-5 py-2.5 bg-[#1E6B4B] text-white font-semibold text-base rounded-xl hover:bg-[#17553B] disabled:opacity-60 transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Activity className="w-4 h-4" />
                   <span>
                     {isSubmitting ? 'กำลังตรวจสอบ...' : 'ส่งผลออกกำลังกาย'}
                   </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => void handleFitnessLogin()}
+                  className="w-full min-h-[46px] px-5 py-2.5 bg-[#0F766E] text-white font-semibold text-base rounded-xl hover:bg-[#115E59] disabled:opacity-60 transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                >
+                  <Dumbbell className="w-4 h-4" />
+                  <span>การใช้ฟิตเนส</span>
                 </button>
 
                 <button
@@ -432,10 +547,10 @@ export const HnLoginScreen: React.FC<HnLoginScreenProps> = ({
                   type="button"
                   disabled={isSubmitting}
                   onClick={handleWeightSubmitLogin}
-                  className="w-full min-h-[46px] px-5 py-2.5 bg-[#9D174D] text-white font-semibold text-base rounded-xl hover:bg-[#831843] disabled:opacity-60 transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="w-full min-h-[46px] px-3 py-2.5 bg-[#9D174D] text-white font-semibold text-sm sm:text-[15px] rounded-xl hover:bg-[#831843] disabled:opacity-60 transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
-                  <Scale className="w-4 h-4" />
-                  <span>ส่งผลน้ำหนัก</span>
+                  <Scale className="w-4 h-4 shrink-0" />
+                  <span>แจ้งผลน้ำหนักรายสัปดาห์</span>
                 </button>
               </div>
             </form>

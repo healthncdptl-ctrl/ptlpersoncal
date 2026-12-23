@@ -65,7 +65,7 @@ export const SupabaseSqlModal: React.FC<SupabaseSqlModalProps> = ({
             </code>{' '}
             เข้าถึงตาราง{' '}
             <code className="font-mono text-xs bg-[#EFF8F3] px-1.5 py-0.5 rounded">
-              tblpat, tblMeet, tblCal, tblnoteex
+              tblpat, tblMeet, tblCal, tblnoteex, tblbmi, tblweight, tblfit
             </code>{' '}
             กรุณานำคำสั่ง SQL ด้านล่างไปวางและกด Run ใน Supabase SQL Editor
           </p>

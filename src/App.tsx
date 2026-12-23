@@ -4,8 +4,9 @@
  */
 
 import { useState } from 'react';
-import { HeartPulse, Leaf, LogOut, Scale } from 'lucide-react';
+import { Dumbbell, HeartPulse, Leaf, LogOut, Scale } from 'lucide-react';
 import { CalorieDashboard } from './components/CalorieDashboard';
+import { FitnessPage } from './components/FitnessPage';
 import { HnLoginScreen } from './components/HnLoginScreen';
 import { SupabaseSqlModal } from './components/SupabaseSqlModal';
 import { WeightSubmitPage } from './components/WeightSubmitPage';
@@ -19,6 +20,9 @@ export default function App() {
   const [weightPatient, setWeightPatient] = useState<WeightPatientInfo | null>(
     null
   );
+  const [fitnessPatient, setFitnessPatient] = useState<PatientRecord | null>(
+    null
+  );
   const [activeMenu, setActiveMenu] = useState<ActiveMenu>('calorie');
   const [isSqlModalOpen, setIsSqlModalOpen] = useState(false);
 
@@ -26,7 +30,70 @@ export default function App() {
 
   return (
     <>
-      {weightPatient ? (
+      {fitnessPatient ? (
+        <div className="min-h-screen flex flex-col bg-[#F3FAF6]">
+          <header className="w-full bg-white border-b border-[#D5EBDF]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-8">
+              <div className="flex items-center gap-3 shrink-0">
+                <span className="w-9 h-9 rounded-xl bg-[#DFF3E7] text-[#1E6B4B] flex items-center justify-center shrink-0">
+                  <Dumbbell className="w-5 h-5" />
+                </span>
+                <span className="text-base font-bold text-[#133827] whitespace-nowrap">
+                  การใช้ฟิตเนส
+                </span>
+              </div>
+
+              <div className="hidden md:flex items-center gap-3 text-sm text-[#3E5E4E] truncate">
+                <span>
+                  HN:{' '}
+                  <strong className="font-semibold text-[#133827] tabular-nums">
+                    {fitnessPatient.hn}
+                  </strong>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="truncate">
+                  ชื่อ - นามสกุล:{' '}
+                  <strong className="font-semibold text-[#133827]">
+                    {fitnessPatient.fname}
+                  </strong>
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setFitnessPatient(null)}
+                className="px-4 py-2 text-sm font-medium text-[#1E6B4B] bg-[#EAF6EF] hover:bg-[#D8EFE2] rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>เปลี่ยนรหัส HN</span>
+              </button>
+            </div>
+          </header>
+
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+            <div className="md:hidden bg-white border border-[#CBE4D6] rounded-2xl px-4 py-3 text-sm text-[#3E5E4E] flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                HN:{' '}
+                <strong className="text-[#133827] tabular-nums">
+                  {fitnessPatient.hn}
+                </strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                ชื่อ - นามสกุล:{' '}
+                <strong className="text-[#133827]">
+                  {fitnessPatient.fname}
+                </strong>
+              </span>
+            </div>
+
+            <FitnessPage
+              patient={fitnessPatient}
+              onOpenSqlModal={() => setIsSqlModalOpen(true)}
+            />
+          </main>
+        </div>
+      ) : weightPatient ? (
         <div className="min-h-screen flex flex-col bg-[#FFF6F9]">
           <header className="w-full bg-white border-b border-[#F4D2E0]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-8">
@@ -268,6 +335,9 @@ export default function App() {
           }}
           onWeightLoginSuccess={(loggedInWeightPatient) =>
             setWeightPatient(loggedInWeightPatient)
+          }
+          onFitnessLoginSuccess={(loggedInFitnessPatient) =>
+            setFitnessPatient(loggedInFitnessPatient)
           }
           onOpenSqlModal={() => setIsSqlModalOpen(true)}
         />

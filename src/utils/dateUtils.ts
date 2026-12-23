@@ -70,6 +70,30 @@ export function generateIdexp(date = new Date()): string {
   return `${yy}${mm}${dd}${hh}${min}${ss}`;
 }
 
+/**
+ * Formats time in "HH:mm"
+ */
+export function getCurrentTimeHHmm(date = new Date()): string {
+  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
+/**
+ * Formats date in "YYMMDD"
+ */
+export function formatDateYYMMDD(date = new Date()): string {
+  const yy = pad2(date.getFullYear() % 100);
+  const mm = pad2(date.getMonth() + 1);
+  const dd = pad2(date.getDate());
+  return `${yy}${mm}${dd}`;
+}
+
+/**
+ * Generates idfit as "[hn]-[YYMMDD]"
+ */
+export function generateIdfit(hn: string, date = new Date()): string {
+  return `${hn}-${formatDateYYMMDD(date)}`;
+}
+
 export function formatNumber(value: number, maxDecimals = 2): string {
   if (!Number.isFinite(value)) return '0';
   return Number(value.toFixed(maxDecimals)).toLocaleString('th-TH', {
